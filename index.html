@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modelo Playa — Open Awass</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: #0a0a0a; color: #f0f0f0; }
+.deck { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+.header { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 0 2rem; border-bottom: 0.5px solid rgba(255,255,255,0.1); margin-bottom: 2.5rem; }
+.header-logo { font-size: 20px; font-weight: 500; letter-spacing: -0.3px; color: #fff; }
+.header-tag { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 3px; }
+.header-badge { font-size: 11px; background: rgba(106,180,245,0.15); color: #6ab4f5; padding: 4px 12px; border-radius: 20px; border: 0.5px solid rgba(106,180,245,0.3); }
+.slide { padding: 2.5rem 0; border-bottom: 0.5px solid rgba(255,255,255,0.07); }
+.slide:last-child { border-bottom: none; }
+.slide-label { font-size: 11px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+.slide-title { font-size: 26px; font-weight: 500; color: #fff; margin-bottom: 0.25rem; letter-spacing: -0.3px; }
+.slide-sub { font-size: 14px; color: rgba(255,255,255,0.45); margin-bottom: 2rem; }
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 2rem; }
+.metric { background: rgba(255,255,255,0.05); border: 0.5px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 1.25rem; }
+.metric-label { font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+.metric-value { font-size: 26px; font-weight: 500; color: #fff; line-height: 1; }
+.metric-sub { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 5px; }
+.metric.green .metric-value { color: #5ecba1; }
+.metric.blue .metric-value { color: #6ab4f5; }
+.metric.red .metric-value { color: #e05a5a; }
+.metric.amber .metric-value { color: #f0a93a; }
+.chart-wrap { position: relative; width: 100%; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; font-size: 12px; color: rgba(255,255,255,0.5); }
+.chart-legend span { display: flex; align-items: center; gap: 6px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+.fondeo-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 16px; border: 0.5px solid rgba(255,255,255,0.08); border-radius: 8px; margin-bottom: 8px; font-size: 13px; }
+.fondeo-label { color: rgba(255,255,255,0.55); }
+.fondeo-val { font-weight: 500; color: #fff; }
+.fondeo-item.green { border-color: rgba(29,158,117,0.4); background: rgba(29,158,117,0.06); }
+.fondeo-item.green .fondeo-label { color: rgba(255,255,255,0.7); }
+.fondeo-item.amber { border-color: rgba(240,169,58,0.4); background: rgba(240,169,58,0.05); }
+.fondeo-item.blue { border-color: rgba(106,180,245,0.4); background: rgba(106,180,245,0.05); }
+.fondeo-item.blue .fondeo-label { color: rgba(255,255,255,0.7); }
+.section-divider { font-size: 11px; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.08em; margin: 1.75rem 0 0.75rem; padding-bottom: 6px; border-bottom: 0.5px solid rgba(255,255,255,0.07); }
+.nota { font-size: 13px; color: rgba(255,255,255,0.4); border-left: 2px solid rgba(106,180,245,0.5); padding-left: 14px; line-height: 1.6; margin-top: 1rem; }
+.nota.amber { border-left-color: rgba(240,169,58,0.5); }
+.tentativo { font-size: 11px; background: rgba(240,169,58,0.15); color: #f0a93a; padding: 2px 8px; border-radius: 10px; border: 0.5px solid rgba(240,169,58,0.3); display: inline-block; margin-bottom: 0.75rem; }
+.badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 500; margin-left: 6px; vertical-align: middle; }
+.badge-green { background: rgba(29,158,117,0.2); color: #5ecba1; border: 0.5px solid rgba(29,158,117,0.3); }
+.badge-blue { background: rgba(55,138,221,0.2); color: #6ab4f5; border: 0.5px solid rgba(55,138,221,0.3); }
+.badge-amber { background: rgba(240,169,58,0.15); color: #f0a93a; border: 0.5px solid rgba(240,169,58,0.3); }
+.cover-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 2rem; }
+.cover-card { background: rgba(255,255,255,0.05); border: 0.5px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.25rem 1.5rem; }
+.cover-card-label { font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.cover-card-val { font-size: 30px; font-weight: 500; color: #fff; letter-spacing: -0.5px; }
+.cover-card-val.green { color: #5ecba1; }
+.cover-card-val.blue { color: #6ab4f5; }
+.cover-card-val.amber { color: #f0a93a; }
+.cover-card-note { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 4px; }
+.decision-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.decision-table th { text-align: left; padding: 10px 14px; color: rgba(255,255,255,0.4); font-weight: 400; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 0.5px solid rgba(255,255,255,0.15); }
+.decision-table th:not(:first-child) { text-align: center; }
+.decision-table td { padding: 11px 14px; border-bottom: 0.5px solid rgba(255,255,255,0.05); vertical-align: middle; }
+.decision-table td:not(:first-child) { text-align: center; }
+.decision-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+.risk-nulo { color: #5ecba1; font-weight: 500; }
+.risk-bajo { color: #6ab4f5; font-weight: 500; }
+.risk-alto { color: #e05a5a; font-weight: 500; }
+.risk-medio { color: #f0a93a; font-weight: 500; }
+.unidad-card { background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 1rem 1.25rem; }
+.unidad-name { font-size: 13px; font-weight: 500; color: #fff; margin-bottom: 4px; }
+.unidad-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 0.5px solid rgba(255,255,255,0.05); }
+.unidad-row:last-child { border-bottom: none; }
+.unidad-key { color: rgba(255,255,255,0.4); }
+.unidad-val { color: rgba(255,255,255,0.75); font-weight: 500; }
+.unidades-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+@media (max-width: 680px) {
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+  .cover-grid, .two-col { grid-template-columns: 1fr; }
+  .unidades-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <div class="header">
+    <div>
+      <div class="header-logo">Modelo Playa · Open Awass</div>
+      <div class="header-tag">Nueva unidad de negocio · LOG · Documento de trabajo · Junio 2026</div>
+    </div>
+    <div class="header-badge">Modelo base v1</div>
+  </div>
+
+  <div class="slide">
+    <div class="slide-label">Resumen ejecutivo</div>
+    <div class="slide-title">Satélite de playa dentro de Open Awass</div>
+    <div class="slide-sub">5 unidades de negocio: gastronomía · pista de snow · pumptrack · fútbol (3 canchas) · townhouses</div>
+    <div class="cover-grid">
+      <div class="cover-card">
+        <div class="cover-card-label">CAPEX total</div>
+        <div class="cover-card-val blue">USD 400K</div>
+        <div class="cover-card-note">Recreativo + gastronomía · infra incluida</div>
+      </div>
+      <div class="cover-card">
+        <div class="cover-card-label">EBITDA operativo SS</div>
+        <div class="cover-card-val green">USD 187K</div>
+        <div class="cover-card-note">Post overhead y fee · benchmarks tentativos</div>
+      </div>
+      <div class="cover-card">
+        <div class="cover-card-label">Ingresos SS anuales</div>
+        <div class="cover-card-val">USD 806K</div>
+        <div class="cover-card-note">4 unidades operativas · sin townhouses</div>
+      </div>
+      <div class="cover-card">
+        <div class="cover-card-label">Margen townhouses</div>
+        <div class="cover-card-val amber">USD 600K</div>
+        <div class="cover-card-note">12 unidades × USD 50K margen · 3 años</div>
+      </div>
+    </div>
+    <div class="nota amber" style="margin-top:1.5rem;">Todos los ingresos, márgenes y volúmenes son BENCHMARKS TENTATIVOS (celdas azules del modelo). El modelo está estructurado para ser actualizado con datos reales de cada unidad.</div>
+  </div>
+
+  <div class="slide">
+    <div class="slide-label">01 · Parámetros del modelo</div>
+    <div class="slide-title">Supuestos clave</div>
+    <div class="slide-sub">Inputs maestros del modelo CFO v1 · Junio 2026</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:1.5rem;">
+      <div>
+        <div class="section-divider" style="margin-top:0;">Macro</div>
+        <div class="fondeo-item"><span class="fondeo-label">Tipo de cambio</span><span class="fondeo-val">ARS 1,700 / USD</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">WACC</span><span class="fondeo-val">15% USD</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">Impuesto ganancias</span><span class="fondeo-val">35%</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">Horizonte del modelo</span><span class="fondeo-val">10 años</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">Crecimiento post SS</span><span class="fondeo-val">2% anual</span></div>
+      </div>
+      <div>
+        <div class="section-divider" style="margin-top:0;">Inversión y fondeo</div>
+        <div class="fondeo-item"><span class="fondeo-label">CAPEX recreativo+gastro</span><span class="fondeo-val">USD 400K</span></div>
+        <div class="fondeo-item green"><span class="fondeo-label">Canje de lotes</span><span class="fondeo-val" style="color:#5ecba1;">USD 80K (~2 lotes)</span></div>
+        <div class="fondeo-item blue"><span class="fondeo-label">Aporte inversor (cash)</span><span class="fondeo-val" style="color:#6ab4f5;">USD 320K</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">Precio lote en canje</span><span class="fondeo-val">USD 45K</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">LOG como inversor</span><span class="fondeo-val">100% del aporte (variable)</span></div>
+      </div>
+      <div>
+        <div class="section-divider" style="margin-top:0;">Ramp-up y reparto</div>
+        <div class="fondeo-item"><span class="fondeo-label">Año 1</span><span class="fondeo-val">60% del SS</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">Año 2</span><span class="fondeo-val">85% del SS</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">Año 3+</span><span class="fondeo-val">100% (pleno)</span></div>
+        <div class="section-divider">Reparto resultado neto</div>
+        <div class="fondeo-item"><span class="fondeo-label">Arkken</span><span class="fondeo-val">30%</span></div>
+        <div class="fondeo-item blue"><span class="fondeo-label">Inversor</span><span class="fondeo-val" style="color:#6ab4f5;">45%</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">Operador</span><span class="fondeo-val">15%</span></div>
+        <div class="fondeo-item green"><span class="fondeo-label">Gerenciamiento (LOG)</span><span class="fondeo-val" style="color:#5ecba1;">10%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide">
+    <div class="slide-label">02 · Inversión</div>
+    <div class="slide-title">CAPEX por componente</div>
+    <div class="slide-sub">USD 400K total · Construcción 2026 · Apertura 2027</div>
+    <div class="metrics">
+      <div class="metric blue"><div class="metric-label">Fútbol 3 canchas</div><div class="metric-value">$200K</div><div class="metric-sub">50% del CAPEX · Dato Gaby</div></div>
+      <div class="metric"><div class="metric-label">Pumptrack</div><div class="metric-value">$70K</div><div class="metric-sub">17.5% · Dato Gaby</div></div>
+      <div class="metric"><div class="metric-label">Local gastronómico</div><div class="metric-value">$55K</div><div class="metric-sub">13.75% · rango 50-60K</div></div>
+      <div class="metric amber"><div class="metric-label">Snow + infra/habilitación</div><div class="metric-value">$75K</div><div class="metric-sub">Snow $30K · Infra $45K (a definir)</div></div>
+    </div>
+    <div class="chart-legend">
+      <span><span class="legend-dot" style="background:#6ab4f5"></span>Fútbol $200K</span>
+      <span><span class="legend-dot" style="background:#5ecba1"></span>Pumptrack $70K</span>
+      <span><span class="legend-dot" style="background:#f0a93a"></span>Gastronomía $55K</span>
+      <span><span class="legend-dot" style="background:#e05a5a"></span>Snow $30K</span>
+      <span><span class="legend-dot" style="background:#555"></span>Infra / habilitación $45K (a definir)</span>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+      <div class="chart-wrap" style="height:220px;"><canvas id="capexChart"></canvas></div>
+      <div>
+        <div class="section-divider" style="margin-top:0;">Fondeo del CAPEX</div>
+        <div class="fondeo-item"><span class="fondeo-label">CAPEX total</span><span class="fondeo-val">USD 400,000</span></div>
+        <div class="fondeo-item green"><span class="fondeo-label">Canje de lotes (≈2 lotes × $45K)</span><span class="fondeo-val" style="color:#5ecba1;">USD 80,000</span></div>
+        <div class="fondeo-item blue"><span class="fondeo-label">Aporte inversor (cash)</span><span class="fondeo-val" style="color:#6ab4f5;">USD 320,000</span></div>
+        <div class="fondeo-item" style="background:rgba(94,203,161,0.04); border-color:rgba(94,203,161,0.2);"><span class="fondeo-label" style="color:rgba(255,255,255,0.65);">Cobertura total</span><span class="fondeo-val" style="color:#5ecba1;">100%</span></div>
+        <div class="nota" style="margin-top:1rem;">Si LOG pone el 100% del aporte inversor (USD 320K), es también el inversor del proyecto. Si solo gerencia, el inversor es un tercero.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide">
+    <div class="slide-label">03 · Ingresos operativos</div>
+    <div class="slide-title">Ingresos por unidad — steady state</div>
+    <div class="slide-sub">Benchmarks tentativos · USD/año en operación plena · a validar con datos reales</div>
+    <div class="tentativo">⚠ Todos los ingresos son benchmarks TENTATIVOS a validar</div>
+    <div class="unidades-grid">
+      <div class="unidad-card">
+        <div class="unidad-name">Fútbol — 3 canchas <span class="badge badge-blue">mayor ingreso</span></div>
+        <div class="unidad-row"><span class="unidad-key">Tarifa/hora/cancha</span><span class="unidad-val">USD 25</span></div>
+        <div class="unidad-row"><span class="unidad-key">Horas alquilables/día</span><span class="unidad-val">14 hs</span></div>
+        <div class="unidad-row"><span class="unidad-key">Ocupación</span><span class="unidad-val">40%</span></div>
+        <div class="unidad-row"><span class="unidad-key">Días operativos/año</span><span class="unidad-val">360</span></div>
+        <div class="unidad-row" style="border-top: 0.5px solid rgba(106,180,245,0.2); margin-top:6px; padding-top:8px;"><span class="unidad-key">Ingreso SS anual</span><span class="unidad-val" style="color:#6ab4f5; font-size:14px;">USD 151,200</span></div>
+        <div class="unidad-row"><span class="unidad-key">EBITDA (55%)</span><span class="unidad-val" style="color:#5ecba1;">USD 83,160</span></div>
+      </div>
+      <div class="unidad-card">
+        <div class="unidad-name">Gastronomía + alcohol <span class="badge badge-amber">margen bajo</span></div>
+        <div class="unidad-row"><span class="unidad-key">Ticket promedio</span><span class="unidad-val">USD 16</span></div>
+        <div class="unidad-row"><span class="unidad-key">Cubiertos/día</span><span class="unidad-val">90</span></div>
+        <div class="unidad-row"><span class="unidad-key">Días operativos/año</span><span class="unidad-val">360</span></div>
+        <div class="unidad-row"><span class="unidad-key">&nbsp;</span><span class="unidad-val">&nbsp;</span></div>
+        <div class="unidad-row" style="border-top: 0.5px solid rgba(240,169,58,0.2); margin-top:6px; padding-top:8px;"><span class="unidad-key">Ingreso SS anual</span><span class="unidad-val" style="color:#6ab4f5; font-size:14px;">USD 518,400</span></div>
+        <div class="unidad-row"><span class="unidad-key">EBITDA (20%)</span><span class="unidad-val" style="color:#5ecba1;">USD 103,680</span></div>
+      </div>
+      <div class="unidad-card">
+        <div class="unidad-name">Pumptrack</div>
+        <div class="unidad-row"><span class="unidad-key">Pase por uso</span><span class="unidad-val">USD 6</span></div>
+        <div class="unidad-row"><span class="unidad-key">Usuarios/día</span><span class="unidad-val">40</span></div>
+        <div class="unidad-row"><span class="unidad-key">Días operativos/año</span><span class="unidad-val">300</span></div>
+        <div class="unidad-row"><span class="unidad-key">&nbsp;</span><span class="unidad-val">&nbsp;</span></div>
+        <div class="unidad-row" style="border-top: 0.5px solid rgba(255,255,255,0.1); margin-top:6px; padding-top:8px;"><span class="unidad-key">Ingreso SS anual</span><span class="unidad-val" style="color:#6ab4f5; font-size:14px;">USD 72,000</span></div>
+        <div class="unidad-row"><span class="unidad-key">EBITDA (50%)</span><span class="unidad-val" style="color:#5ecba1;">USD 36,000</span></div>
+      </div>
+      <div class="unidad-card">
+        <div class="unidad-name">Pista de snow</div>
+        <div class="unidad-row"><span class="unidad-key">Pase por sesión</span><span class="unidad-val">USD 12</span></div>
+        <div class="unidad-row"><span class="unidad-key">Usuarios/día</span><span class="unidad-val">18</span></div>
+        <div class="unidad-row"><span class="unidad-key">Días operativos/año</span><span class="unidad-val">300</span></div>
+        <div class="unidad-row"><span class="unidad-key">&nbsp;</span><span class="unidad-val">&nbsp;</span></div>
+        <div class="unidad-row" style="border-top: 0.5px solid rgba(255,255,255,0.1); margin-top:6px; padding-top:8px;"><span class="unidad-key">Ingreso SS anual</span><span class="unidad-val" style="color:#6ab4f5; font-size:14px;">USD 64,800</span></div>
+        <div class="unidad-row"><span class="unidad-key">EBITDA (45%)</span><span class="unidad-val" style="color:#5ecba1;">USD 29,160</span></div>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; align-items:start;">
+      <div>
+        <div class="section-divider" style="margin-top:0;">Consolidado SS operativo</div>
+        <div class="fondeo-item"><span class="fondeo-label">Total ingresos operativos</span><span class="fondeo-val">USD 806,400</span></div>
+        <div class="fondeo-item green"><span class="fondeo-label">EBITDA contributivo total</span><span class="fondeo-val" style="color:#5ecba1;">USD 252,000</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">(–) Overhead sociedad</span><span class="fondeo-val" style="color:rgba(255,255,255,0.5);">–USD 25,000</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">(–) Fee management LOG (5%)</span><span class="fondeo-val" style="color:rgba(255,255,255,0.5);">–USD 40,320</span></div>
+        <div class="fondeo-item green" style="border-color:rgba(94,203,161,0.4)"><span class="fondeo-label" style="color:rgba(255,255,255,0.75);">EBITDA operativo SS</span><span class="fondeo-val" style="color:#5ecba1; font-size:16px;">USD 186,680</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">Impuesto ganancias (35%)</span><span class="fondeo-val" style="color:rgba(255,255,255,0.5);">–USD 65,338</span></div>
+        <div class="fondeo-item green"><span class="fondeo-label">Resultado neto distribuible SS</span><span class="fondeo-val" style="color:#5ecba1;">USD 121,342</span></div>
+      </div>
+      <div>
+        <div class="section-divider" style="margin-top:0;">Mix de ingresos SS</div>
+        <div class="chart-legend" style="justify-content:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <span><span class="legend-dot" style="background:#f0a93a"></span>Gastro 64%</span>
+          <span><span class="legend-dot" style="background:#6ab4f5"></span>Fútbol 19%</span>
+          <span><span class="legend-dot" style="background:#5ecba1"></span>Pumptrack 9%</span>
+          <span><span class="legend-dot" style="background:#e05a5a"></span>Snow 8%</span>
+        </div>
+        <div class="chart-wrap" style="height:200px;"><canvas id="ingresosMixChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide">
+    <div class="slide-label">04 · Módulo inmobiliario</div>
+    <div class="slide-title">Townhouses — desarrollo y venta</div>
+    <div class="slide-sub">12 unidades · 3 años de venta · margen total USD 600K <span class="badge badge-amber">tentativo</span></div>
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Cantidad de unidades</div><div class="metric-value">12</div><div class="metric-sub">tentativo · a confirmar</div></div>
+      <div class="metric"><div class="metric-label">Costo por unidad</div><div class="metric-value">$80K</div><div class="metric-sub">costo de construcción</div></div>
+      <div class="metric blue"><div class="metric-label">Precio de venta</div><div class="metric-value">$130K</div><div class="metric-sub">por unidad · tentativo</div></div>
+      <div class="metric green"><div class="metric-label">Margen total</div><div class="metric-value">$600K</div><div class="metric-sub">12 × USD 50K · 3 años</div></div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="section-divider" style="margin-top:0;">Distribución temporal (4 unidades/año)</div>
+        <div class="fondeo-item"><span class="fondeo-label">Año 1 (2027) — 4 unidades</span><span class="fondeo-val" style="color:#5ecba1;">+USD 200K margen</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">Año 2 (2028) — 4 unidades</span><span class="fondeo-val" style="color:#5ecba1;">+USD 200K margen</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">Año 3 (2029) — 4 unidades</span><span class="fondeo-val" style="color:#5ecba1;">+USD 200K margen</span></div>
+        <div class="fondeo-item amber"><span class="fondeo-label">Total ingresos por ventas</span><span class="fondeo-val" style="color:#f0a93a;">USD 1,560,000</span></div>
+        <div class="fondeo-item amber"><span class="fondeo-label">Total costo de construcción</span><span class="fondeo-val" style="color:#f0a93a;">USD 960,000</span></div>
+      </div>
+      <div>
+        <div class="section-divider" style="margin-top:0;">Escenario de precios (precio venta)</div>
+        <div class="fondeo-item"><span class="fondeo-label">Pesimista</span><span class="fondeo-val" style="color:#e05a5a;">USD 110K → margen $30K × 12 = $360K</span></div>
+        <div class="fondeo-item blue"><span class="fondeo-label">Base (tentativo)</span><span class="fondeo-val" style="color:#6ab4f5;">USD 130K → margen $50K × 12 = $600K</span></div>
+        <div class="fondeo-item green"><span class="fondeo-label">Optimista</span><span class="fondeo-val" style="color:#5ecba1;">USD 150K → margen $70K × 12 = $840K</span></div>
+        <div class="nota" style="margin-top:1rem;">Precio y cantidad de townhouses son los ítems más sensibles del VAN del proyecto. A validar con Arkken.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide">
+    <div class="slide-label">05 · Proyección</div>
+    <div class="slide-title">P&amp;L y Cash Flow 2026–2036</div>
+    <div class="slide-sub">Escenario base · CAPEX Año 0 · ramp-up Años 1-2 · SS desde Año 3</div>
+    <div class="chart-legend">
+      <span><span class="legend-dot" style="background:rgba(106,180,245,0.35)"></span>Ingresos operativos</span>
+      <span><span class="legend-dot" style="background:#5ecba1"></span>Resultado neto</span>
+      <span><span class="legend-dot" style="background:#f0a93a"></span>Margen townhouses</span>
+    </div>
+    <div class="chart-wrap" style="height:260px; margin-bottom:1.5rem;"><canvas id="pylChart"></canvas></div>
+    <div class="two-col">
+      <div>
+        <div class="section-divider" style="margin-top:0;">Resultado neto por año (estimado)</div>
+        <div class="fondeo-item"><span class="fondeo-label">2026 — CAPEX</span><span class="fondeo-val" style="color:#e05a5a;">–USD 400K</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">2027 — Ramp 60% + 4 townhouses</span><span class="fondeo-val" style="color:#5ecba1;">+USD 196K</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">2028 — Ramp 85% + 4 townhouses</span><span class="fondeo-val" style="color:#5ecba1;">+USD 231K</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">2029 — SS + 4 townhouses</span><span class="fondeo-val" style="color:#5ecba1;">+USD 252K</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">2030–2036 — SS puro (~2% crec.)</span><span class="fondeo-val" style="color:#5ecba1;">~USD 121K–139K</span></div>
+      </div>
+      <div>
+        <div class="section-divider" style="margin-top:0;">FCF acumulado estimado</div>
+        <div class="fondeo-item"><span class="fondeo-label">Fin 2027 (Año 1)</span><span class="fondeo-val" style="color:#e05a5a;">–USD 204K</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">Fin 2028 (Año 2)</span><span class="fondeo-val" style="color:#e05a5a;">–USD 27K ≈ breakeven</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">Fin 2029 (Año 3)</span><span class="fondeo-val" style="color:#5ecba1;">+USD 225K</span></div>
+        <div class="fondeo-item green"><span class="fondeo-label">Payback estimado</span><span class="fondeo-val" style="color:#5ecba1;">~2-3 años desde apertura</span></div>
+        <div class="nota">Payback acelerado por townhouses. Sin módulo inmobiliario, payback se extiende a ~4-5 años.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide">
+    <div class="slide-label">06 · Distribución de ganancias</div>
+    <div class="slide-title">Reparto del resultado neto distribuible</div>
+    <div class="slide-sub">Preliminar · a negociar entre las 4 figuras</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; align-items:center;">
+      <div>
+        <div class="section-divider" style="margin-top:0;">Porcentaje por figura (SS)</div>
+        <div class="fondeo-item"><span class="fondeo-label">Arkken</span><span class="fondeo-val">30% → USD 36,403/año</span></div>
+        <div class="fondeo-item blue"><span class="fondeo-label">Inversor (LOG si 100%)</span><span class="fondeo-val" style="color:#6ab4f5;">45% → USD 54,604/año</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">Operador</span><span class="fondeo-val">15% → USD 18,201/año</span></div>
+        <div class="fondeo-item green"><span class="fondeo-label">Gerenciamiento (LOG)</span><span class="fondeo-val" style="color:#5ecba1;">10% → USD 12,134/año</span></div>
+        <div class="section-divider">Flujo total de LOG (SS anual)</div>
+        <div class="fondeo-item"><span class="fondeo-label">Fee de gestión (5% ingresos)</span><span class="fondeo-val">USD 40,320</span></div>
+        <div class="fondeo-item blue"><span class="fondeo-label">Reparto inversor (45%)</span><span class="fondeo-val" style="color:#6ab4f5;">USD 54,604</span></div>
+        <div class="fondeo-item green"><span class="fondeo-label">Reparto gerenciamiento (10%)</span><span class="fondeo-val" style="color:#5ecba1;">USD 12,134</span></div>
+        <div class="fondeo-item green" style="border-color:rgba(94,203,161,0.4)"><span class="fondeo-label" style="color:rgba(255,255,255,0.75);">Total LOG anual (SS)</span><span class="fondeo-val" style="color:#5ecba1; font-size:15px;">USD 107,058</span></div>
+      </div>
+      <div class="chart-wrap" style="height:260px;">
+        <canvas id="repartoChart"></canvas>
+        <div class="chart-legend" style="justify-content:center; flex-wrap:wrap; gap:10px; margin-top:12px;">
+          <span><span class="legend-dot" style="background:#6ab4f5"></span>Inversor 45%</span>
+          <span><span class="legend-dot" style="background:rgba(255,255,255,0.3)"></span>Arkken 30%</span>
+          <span><span class="legend-dot" style="background:rgba(255,255,255,0.15)"></span>Operador 15%</span>
+          <span><span class="legend-dot" style="background:#5ecba1"></span>LOG (gestión) 10%</span>
+        </div>
+      </div>
+    </div>
+    <div class="nota" style="margin-top:1.5rem;">Si LOG pone el 100% del capital inversor (USD 320K), recibe el fee (5%) + el reparto inversor (45%) + el reparto gerenciamiento (10%) = USD 107K/año en SS. Si solo gerencia sin poner capital, recibe fee + gerenciamiento = USD 52K/año.</div>
+  </div>
+
+  <div class="slide">
+    <div class="slide-label">07 · Estrategia LOG</div>
+    <div class="slide-title">¿Qué rol toma LOG en este proyecto?</div>
+    <div class="slide-sub">Árbol de decisión — 4 alternativas según capital e involucramiento</div>
+    <div style="overflow-x:auto; margin-bottom:1.75rem;">
+      <table class="decision-table">
+        <thead>
+          <tr>
+            <th>Alternativa</th><th>Capital LOG</th><th>Fee anual (SS)</th><th>Particip. ganancias</th><th>Captura inmobiliaria</th><th>Riesgo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:#fff; font-weight:500;">Solo estratégico</td><td>–</td><td>–</td><td>No</td><td>No</td><td class="risk-nulo">Nulo</td>
+          </tr>
+          <tr>
+            <td style="color:#fff; font-weight:500;">Fee de management</td><td>~USD 0</td><td style="color:#5ecba1;">USD 52K/año</td><td>Opcional</td><td>No</td><td class="risk-bajo">Bajo</td>
+          </tr>
+          <tr>
+            <td style="color:#fff; font-weight:500;">Inversor + share</td><td style="color:#e05a5a;">USD 320K</td><td style="color:#5ecba1;">USD 107K/año</td><td style="color:#6ab4f5;">45% + 10%</td><td>No</td><td class="risk-alto">Alto</td>
+          </tr>
+          <tr>
+            <td style="color:#fff; font-weight:500;">Inversor + lotes</td><td style="color:#f0a93a;">USD 320K</td><td style="color:#5ecba1;">Opcional</td><td style="color:#f0a93a;">En lotes</td><td style="color:#5ecba1;">Sí</td><td class="risk-medio">Medio</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="section-divider">Compensación alternativa — lotes por gestión (sin capital)</div>
+    <div class="two-col">
+      <div>
+        <div class="fondeo-item"><span class="fondeo-label">Lotes negociados con Arkken</span><span class="fondeo-val">4 lotes</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">Valor por lote (con amenity)</span><span class="fondeo-val">USD 55,000</span></div>
+        <div class="fondeo-item green"><span class="fondeo-label">Compensación total en lotes</span><span class="fondeo-val" style="color:#5ecba1;">USD 220,000 upfront</span></div>
+      </div>
+      <div>
+        <div class="fondeo-item"><span class="fondeo-label">Fee anual SS (gestión sola)</span><span class="fondeo-val">USD 52,454/año</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">VP fee 10 años @ 15% WACC</span><span class="fondeo-val">~USD 263K</span></div>
+        <div class="fondeo-item amber"><span class="fondeo-label">Equivalencia: lotes = ~4.2 años de fee</span><span class="fondeo-val" style="color:#f0a93a;">USD 220K vs. $263K VP</span></div>
+      </div>
+    </div>
+    <div class="nota" style="margin-top:1rem;">El beneficio estratégico (más tráfico → mejor concesión SurfPark) existe en TODAS las alternativas. La elección es sobre riesgo de capital y retorno adicional.</div>
+  </div>
+
+  <div class="slide">
+    <div class="slide-label">08 · Sensibilidad</div>
+    <div class="slide-title">Variables clave a sensibilizar</div>
+    <div class="slide-sub">Palancas principales sobre VAN y TIR del proyecto</div>
+    <div class="tentativo">Los outputs (VAN, TIR) se calculan al validar los benchmarks de ingresos</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
+      <div>
+        <div class="section-divider" style="margin-top:0;">Variables operativas</div>
+        <div class="fondeo-item amber"><span class="fondeo-label">Ocupación fútbol (base 40%)</span><span class="fondeo-val" style="color:#f0a93a;">Mayor impacto en ingresos</span></div>
+        <div class="fondeo-item amber"><span class="fondeo-label">Ticket gastronomía (base $16)</span><span class="fondeo-val" style="color:#f0a93a;">64% del ingreso total</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">Margen gastro (base 20%)</span><span class="fondeo-val">Bajo → muy sensible</span></div>
+      </div>
+      <div>
+        <div class="section-divider" style="margin-top:0;">Variables financieras</div>
+        <div class="fondeo-item"><span class="fondeo-label">Precio venta townhouse ($130K base)</span><span class="fondeo-val">Mayor impacto en VAN</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">% inversor que pone LOG</span><span class="fondeo-val">TIR LOG vs. terceros</span></div>
+        <div class="fondeo-item"><span class="fondeo-label">% reparto inversor (base 45%)</span><span class="fondeo-val">TIR inversor</span></div>
+      </div>
+    </div>
+    <div class="chart-wrap" style="height:240px;"><canvas id="sensChart"></canvas></div>
+    <div class="nota" style="margin-top:1rem;">La gastronomía genera el 64% del ingreso total pero solo el 41% del EBITDA contributivo (margen 20% vs. 45-55% del resto). Es el ítem más crítico a validar con datos reales de operadores similares.</div>
+  </div>
+
+  <div class="slide">
+    <div class="slide-label">09 · Escenarios</div>
+    <div class="slide-title">Escenarios de EBITDA operativo SS</div>
+    <div class="slide-sub">Variaciones sobre ocupación, márgenes y precio townhouse</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:1.5rem;">
+      <div style="background:rgba(224,90,90,0.05); border:0.5px solid rgba(224,90,90,0.2); border-radius:12px; padding:1.25rem;">
+        <div style="font-size:11px; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px;">Pesimista</div>
+        <div style="font-size:26px; font-weight:500; color:#e05a5a; margin-bottom:12px;">USD 95K</div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:rgba(255,255,255,0.4);">Ocupación</span><span style="color:rgba(255,255,255,0.7);">–30% vs base</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:rgba(255,255,255,0.4);">Margen EBITDA</span><span style="color:rgba(255,255,255,0.7);">–5 a –10pp</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:rgba(255,255,255,0.4);">Townhouse</span><span style="color:rgba(255,255,255,0.7);">USD 110K</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:rgba(255,255,255,0.4);">Payback</span><span style="color:rgba(255,255,255,0.7);">>4 años</span></div>
+        </div>
+      </div>
+      <div style="background:rgba(94,203,161,0.05); border:0.5px solid rgba(94,203,161,0.3); border-radius:12px; padding:1.25rem;">
+        <div style="font-size:11px; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px;">Base <span class="badge badge-green">referencia</span></div>
+        <div style="font-size:26px; font-weight:500; color:#5ecba1; margin-bottom:12px;">USD 187K</div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:rgba(255,255,255,0.4);">Ocupación</span><span style="color:rgba(255,255,255,0.7);">Benchmarks tentativos</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:rgba(255,255,255,0.4);">Margen EBITDA</span><span style="color:rgba(255,255,255,0.7);">Según modelo</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:rgba(255,255,255,0.4);">Townhouse</span><span style="color:rgba(255,255,255,0.7);">USD 130K</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:rgba(255,255,255,0.4);">Payback</span><span style="color:rgba(255,255,255,0.7);">~2–3 años</span></div>
+        </div>
+      </div>
+      <div style="background:rgba(94,203,161,0.03); border:0.5px solid rgba(94,203,161,0.15); border-radius:12px; padding:1.25rem;">
+        <div style="font-size:11px; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px;">Optimista</div>
+        <div style="font-size:26px; font-weight:500; color:#5ecba1; margin-bottom:12px;">USD 282K</div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:rgba(255,255,255,0.4);">Ocupación</span><span style="color:rgba(255,255,255,0.7);">+25% vs base</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:rgba(255,255,255,0.4);">Margen EBITDA</span><span style="color:rgba(255,255,255,0.7);">+5pp</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:rgba(255,255,255,0.4);">Townhouse</span><span style="color:rgba(255,255,255,0.7);">USD 150K</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:rgba(255,255,255,0.4);">Payback</span><span style="color:rgba(255,255,255,0.7);"><2 años</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="nota amber">El EBITDA optimista estimado ($282K) asume ocupación +25% sobre base y margen +5pp en cada unidad. VAN y TIR exactos a completar una vez validados los benchmarks de ingresos con operadores reales.</div>
+  </div>
+
+  <div style="text-align:center; padding:2rem 0 1rem; font-size:12px; color:rgba(255,255,255,0.18);">
+    Modelo Playa · Open Awass · LOG · Documento de trabajo v1 · Junio 2026 · Confidencial
+  </div>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const tc='rgba(255,255,255,0.4)',gc='rgba(255,255,255,0.07)';
+const bX={ticks:{color:tc,font:{size:11}},grid:{color:gc},border:{color:gc}};
+const bY={ticks:{color:tc,font:{size:11}},grid:{color:gc},border:{color:gc}};
+const fmtK=v=>(v<0?'–$':'$')+Math.round(Math.abs(v)/1000)+'K';
+new Chart(document.getElementById('capexChart'),{type:'doughnut',data:{labels:['Fútbol 3 canchas','Pumptrack','Gastronomía','Snow','Infra/habilitación'],datasets:[{data:[200000,70000,55000,30000,45000],backgroundColor:['#6ab4f5','#5ecba1','#f0a93a','#e05a5a','#555'],borderWidth:0,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.label+': $'+Math.round(ctx.raw/1000)+'K ('+Math.round(ctx.raw/400000*100)+'%)'}}},cutout:'58%'}});
+new Chart(document.getElementById('ingresosMixChart'),{type:'doughnut',data:{labels:['Gastronomía','Fútbol','Pumptrack','Snow'],datasets:[{data:[518400,151200,72000,64800],backgroundColor:['#f0a93a','#6ab4f5','#5ecba1','#e05a5a'],borderWidth:0,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.label+': $'+Math.round(ctx.raw/1000)+'K ('+Math.round(ctx.raw/806400*100)+'%)'}}},cutout:'58%'}});
+new Chart(document.getElementById('pylChart'),{type:'bar',data:{labels:['2026','2027','2028','2029','2030','2031','2032','2033','2034','2035','2036'],datasets:[{label:'Ingresos op.',data:[0,290304,685440,806400,822528,838979,855759,872874,890332,908138,926301],backgroundColor:'rgba(106,180,245,0.25)',borderRadius:3},{label:'Margen townhouses',data:[0,200000,200000,200000,0,0,0,0,0,0,0],backgroundColor:'rgba(240,169,58,0.5)',borderRadius:3},{label:'Resultado neto',data:[-400000,196305,230703,252384,121342,123769,126244,128769,131344,133971,136651],backgroundColor:[-400000,1,1,1,1,1,1,1,1,1,1].map(v=>v<0?'#e05a5a':'#5ecba1'),borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top',labels:{color:tc,font:{size:11},boxWidth:10,padding:12}}},scales:{x:{...bX},y:{...bY,ticks:{...bY.ticks,callback:fmtK}}}}});
+new Chart(document.getElementById('repartoChart'),{type:'doughnut',data:{labels:['Inversor','Arkken','Operador','LOG Gerenciamiento'],datasets:[{data:[45,30,15,10],backgroundColor:['#6ab4f5','rgba(255,255,255,0.3)','rgba(255,255,255,0.15)','#5ecba1'],borderWidth:0,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.label+': '+ctx.raw+'%'}}},cutout:'55%'}});
+const baseIngs={futbol:151200,pumptrack:72000,snow:64800,gastro:518400};
+const baseMgns={futbol:0.55,pumptrack:0.50,snow:0.45,gastro:0.20};
+function calcEBITDA(occMult,marginDelta){let ing=0,ebit=0;for(const k of Object.keys(baseIngs)){const i=baseIngs[k]*occMult;ing+=i;ebit+=i*(baseMgns[k]+marginDelta);}return Math.round(ebit-25000-ing*0.05);}
+new Chart(document.getElementById('sensChart'),{type:'bar',data:{labels:['Occ –30%','Occ –15%','Occ Base','Occ +15%','Occ +25%'],datasets:[{label:'Margen base',data:[0.70,0.85,1.00,1.15,1.25].map(o=>calcEBITDA(o,0)),backgroundColor:'rgba(94,203,161,0.7)',borderRadius:3},{label:'Margen +5pp',data:[0.70,0.85,1.00,1.15,1.25].map(o=>calcEBITDA(o,0.05)),backgroundColor:'rgba(106,180,245,0.6)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top',labels:{color:tc,font:{size:11},boxWidth:10,padding:12}},tooltip:{callbacks:{label:ctx=>' '+ctx.dataset.label+': $'+Math.round(ctx.raw/1000)+'K'}}},scales:{x:{...bX},y:{...bY,ticks:{...bY.ticks,callback:v=>'$'+Math.round(v/1000)+'K'}}}}});
+</script>
+</body>
+</html>
